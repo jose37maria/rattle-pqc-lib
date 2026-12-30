@@ -10,10 +10,10 @@ attributed set of the community's implementations, behind one name for each prim
 > research preview with known holes.
 
 > [!IMPORTANT]
-> **This repository holds no cryptographic code of its own.** Every implementation and
-> every proof belongs to the authors named under [Credits](#credits). What is new here is the
-> selection, the pinning, the checks in `tools/` and the documentation. The Bazel build of
-> this set has not been run yet: see [Status](#status).
+> **Most of the cryptography here is other people's.** Everything under `components/` and
+> `gpl/pqc-rattle` belongs to the authors named under [Credits](#credits). This library's own
+> code is `crates/`: a FrodoKEM-1344 and DualKEM, which combines it with ML-KEM-1024. Rattle's
+> compiler has not built any of this set yet: see [Status](#status).
 
 ## Why
 
@@ -28,6 +28,18 @@ three questions in one place:
    in one table, in the same words.
 3. **Is this the code those claims are about?** Every component is pinned to a commit, and
    `tools/check_pins.py` checks that the set is consistent.
+
+## New here: DualKEM-1344
+
+Today's hybrids pair ML-KEM with an elliptic curve. **DualKEM-1344 pairs two post-quantum
+schemes**, ML-KEM-1024 and FrodoKEM-1344, so that the shared secret is meant to stay safe
+while either does. It comes with a FrodoKEM written for this library under a permissive
+licence, and with theorems that AnTT has checked: the combiner's hash input determines every
+part that goes into it, so two different exchanges can share a secret only through a
+collision of SHA3-256.
+
+It is new, unreviewed and no standard. [docs/DUALKEM.md](docs/DUALKEM.md) says what is proved,
+what is tested and what is neither.
 
 ## What is in it
 
@@ -51,6 +63,13 @@ three questions in one place:
 proof that the code computes what a specification written in AnTT says. That specification is
 read against the standard by people, not proved against it.
 [docs/CLAIMS.md](docs/CLAIMS.md) has the detail and the limits of each row.
+
+### This library's own
+
+| Name | Primitive | Evidence |
+|---|---|---|
+| `//:dualkem` | ML-KEM-1024 and FrodoKEM-1344 combined | Tested with stable Rust; theorems about the combiner |
+| `//:frodokem1344` | FrodoKEM-1344-SHAKE | Known answer, and 200 random cases against pqc-rattle |
 
 ### Extra algorithms, under the GPL
 
@@ -98,6 +117,8 @@ As of 30 December 2026:
 | Every name in `BUILD.bazel` points at a public library that exists at the locked commit | **Checked by script** |
 | Text search for axioms, `unsafe`, foreign calls and unproved targets | **None found** ([docs/HYGIENE.md](docs/HYGIENE.md)) |
 | Bazel build of `//:core` with the Rattle compiler, which is what checks the proofs | **Not run yet** |
+| Tests of `crates/` with stable Rust | **Pass** ([tests/host](tests/host/README.md)) |
+| Theorems in `theory/`, checked by AnTT | **Accepted** ([docs/DUALKEM.md](docs/DUALKEM.md#checking-the-proofs)) |
 | Tests and known answers of each component | **Not run here**: each component reports its own |
 
 Until the build has been run, treat `MODULE.bazel` and `BUILD.bazel` as a proposal. The
@@ -117,17 +138,21 @@ proofs themselves are the components' own, at the commits their authors publishe
 
 | Path | Contents |
 |---|---|
+| `crates/` | This library's own code: DualKEM and FrodoKEM-1344 |
+| `theory/` | Theorems about them, for AnTT |
+| `tests/host/` | Their tests, with stable Rust |
 | `components/` | The permissive components, as git submodules at locked commits |
-| `gpl/` | The GPL component, as a git submodule, and a note on its licence |
+| `gpl/` | The GPL component, as a git submodule, a note on its licence, and a comparison test |
 | `components.lock.json` | Each component's source, commit and licence |
 | `MODULE.bazel`, `BUILD.bazel` | The Bazel module and one alias for each primitive |
 | `tools/check_pins.py` | Checks the set against the lock |
 | `tools/check_hygiene.py` | Counts the constructs that weaken a proof |
-| `docs/` | [The claims](docs/CLAIMS.md), [building](docs/BUILDING.md), [proof hygiene](docs/HYGIENE.md) |
+| `docs/` | [DualKEM](docs/DUALKEM.md), [the claims](docs/CLAIMS.md), [building](docs/BUILDING.md), [proof hygiene](docs/HYGIENE.md) |
 
 ## Credits
 
-All cryptographic code and all proofs are the work of:
+DualKEM, the FrodoKEM in `crates/` and the theorems in `theory/` are a project of José Maria
+Antunes. All other cryptographic code and proofs are the work of:
 
 - **Mike Kelly**: rattle-mlkem, rattle-mldsa, rattle-sha3, rattle-sha2, rattle-x25519,
   rattle-p384, rattle-x25519mlkem768 and rattle-secp384r1mlkem1024, which in turn port

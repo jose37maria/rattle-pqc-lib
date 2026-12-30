@@ -1,0 +1,15 @@
+-- Copyright 2026 José Maria Antunes
+-- SPDX-License-Identifier: Apache-2.0
+--
+-- What the contract of `combine` names. The same definition, over the same specification of
+-- SHA3-256, is in theory/src/Combiner.antt, with the theorems about it.
+
+from RattleGenerated.Prelude use List, [], ◌++◌, ◌∷◌, ℕ
+from Rattle.fips202.specs.Fips202 use sha3_256
+
+-- The bytes of "DualKEM-1344-v1".
+abbrev pub label : List ℕ
+label = 68 ∷ 117 ∷ 97 ∷ 108 ∷ 75 ∷ 69 ∷ 77 ∷ 45 ∷ 49 ∷ 51 ∷ 52 ∷ 52 ∷ 45 ∷ 118 ∷ 49 ∷ []
+
+abbrev pub combine : List ℕ → List ℕ → List ℕ → List ℕ → List ℕ → List ℕ
+combine k1 k2 c1 c2 key_hash = sha3_256 (label ++ (k1 ++ (k2 ++ (c1 ++ (c2 ++ key_hash)))))

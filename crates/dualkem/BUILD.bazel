@@ -1,0 +1,15 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# ML-KEM-1024 and FrodoKEM-1344 combined. No Rattle compiler has built it yet, and the
+# contract of `combine` may still need a proof written by hand.
+rattle_library(
+    name = "dualkem",
+    deps = [
+        "//crates/frodokem1344",
+        "@rattle//library/std",
+        "@rattle_mlkem//mlkem",
+        "@rattle_sha3//fips202",
+        "@rattle_sha3//sha3",
+    ],
+    visibility = ["//visibility:public"],
+)

@@ -4,8 +4,9 @@ name: Check the set
 # the commits the components pin for each other agree, and that the search for constructs
 # that weaken a proof gives the recorded counts.
 #
-# It does not check any proof. That takes the Rattle compiler, which takes hours to build:
-# see docs/BUILDING.md.
+# The other jobs test this library's own crates with stable Rust, and check the theorems in
+# theory/ with AnTT. No job checks the components' proofs. That takes the Rattle compiler,
+# which takes hours to build: see docs/BUILDING.md.
 
 on:
   push:
@@ -28,3 +29,43 @@ jobs:
         run: python3 tools/check_pins.py
       - name: Proof hygiene matches the record
         run: python3 tools/check_hygiene.py --strict
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Known answer, round trips and the combiner
+        working-directory: tests/host
+        run: cargo test --locked
+      - name: Compare FrodoKEM with pqc-rattle
+        working-directory: gpl/diff-test
+        run: cargo test --locked
+
+  theory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+      CARGO_PROFILE_RELEASE_LTO: "off"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: rattle-pqc-lib
+          submodules: true
+      - uses: actions/checkout@v4
+        with:
+          repository: anthropics/rattle
+          ref: ${{ env.RATTLE_COMMIT }}
+          path: rattle
+      - name: Build AnTT
+        working-directory: rattle/antt
+        run: cargo build --release -p antt
+      - name: Check every theorem
+        run: |
+          ln -s ../../rattle rattle-pqc-lib/components/rattle
+          cd rattle-pqc-lib/theory
+          ../../rattle/antt/target/release/antt check --no-cache src

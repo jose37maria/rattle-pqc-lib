@@ -1,0 +1,77 @@
+-- Copyright 2026 José Maria Antunes
+-- SPDX-License-Identifier: Apache-2.0
+--
+-- DualKEM-1344's combiner: K = SHA3-256(LABEL ‖ K1 ‖ K2 ‖ c1 ‖ c2 ‖ H(public key)).
+--
+-- `transcript-injective`: the hash input determines each of its five parts.
+-- `collision`: so two different sets of inputs with the same K are a collision of SHA3-256.
+-- `streamed`: absorbing the six parts in turn absorbs the transcript.
+
+from Prim.Native.Nat use ℕ
+from native.List use length
+from std.List use List, [], append_assoc, append_cancel_left, head-eq_of_cons-eq, tail-eq_of_cons-eq, ◌++◌, ◌∷◌
+from std.Path use refl, sym, ◌∙◌, ◌≡◌
+from native.Nat use suc-ne-zero, suc_inj
+from std.Logic use ◌≢◌
+from fips202.Fips202 use sha3_256
+
+-- The bytes of "DualKEM-1344-v1".
+abbrev pub label : List ℕ
+label = 68 ∷ 117 ∷ 97 ∷ 108 ∷ 75 ∷ 69 ∷ 77 ∷ 45 ∷ 49 ∷ 51 ∷ 52 ∷ 52 ∷ 45 ∷ 118 ∷ 49 ∷ []
+
+pub record Inputs : Type 0 where
+  pub k1 : List ℕ
+  pub k2 : List ℕ
+  pub c1 : List ℕ
+  pub c2 : List ℕ
+  pub key_hash : List ℕ
+
+-- The lengths that the types of the code fix.
+pub record Sized (x : Inputs) : Type 0 where
+  pub k1 : length x.k1 ≡ 32
+  pub k2 : length x.k2 ≡ 32
+  pub c1 : length x.c1 ≡ 1568
+  pub c2 : length x.c2 ≡ 21696
+  pub key_hash : length x.key_hash ≡ 32
+
+abbrev pub transcript : Inputs → List ℕ
+transcript x = label ++ (x.k1 ++ (x.k2 ++ (x.c1 ++ (x.c2 ++ x.key_hash))))
+
+abbrev pub combine : Inputs → List ℕ
+combine x = sha3_256 (transcript x)
+
+-- Two lists that start with parts of one length agree only if the parts and the rests do.
+split-inj : (s₁ s₂ : List ℕ) {t₁ t₂ : List ℕ}
+    → s₁ ++ t₁ ≡ s₂ ++ t₂ → length s₁ ≡ length s₂ → (s₁ ≡ s₂) × (t₁ ≡ t₂)
+split-inj [] [] h same = (refl, h)
+split-inj [] (y ∷ ys) h same = absurd (suc-ne-zero (length ys) (sym same))
+split-inj (x ∷ xs) [] h same = absurd (suc-ne-zero (length xs) same)
+split-inj (x ∷ xs) (y ∷ ys) h same =
+  let rest = split-inj xs ys (tail-eq_of_cons-eq h) (suc_inj same) in
+  (λ i. head-eq_of_cons-eq h i ∷ rest.0 i, rest.1)
+
+-- The hash input determines both secrets, both ciphertexts and the public key's hash.
+pub transcript-injective : (x y : Inputs) → Sized x → Sized y → transcript x ≡ transcript y → x ≡ y
+transcript-injective x y sx sy h =
+  let all = append_cancel_left label _ _ h in
+  let a = split-inj x.k1 y.k1 all (sx.k1 ∙ sym sy.k1) in
+  let b = split-inj x.k2 y.k2 a.1 (sx.k2 ∙ sym sy.k2) in
+  let c = split-inj x.c1 y.c1 b.1 (sx.c1 ∙ sym sy.c1) in
+  let d = split-inj x.c2 y.c2 c.1 (sx.c2 ∙ sym sy.c2) in
+  λ i. record { k1 = a.0 i; k2 = b.0 i; c1 = c.0 i; c2 = d.0 i; key_hash = d.1 i }
+
+-- Different inputs with one shared secret would be a collision of SHA3-256, and here it is.
+pub collision : (x y : Inputs) → Sized x → Sized y → x ≢ y → combine x ≡ combine y
+    → (m : List ℕ) × (m' : List ℕ) × (m ≢ m') × (sha3_256 m ≡ sha3_256 m')
+collision x y sx sy differ same =
+  (transcript x, transcript y, λ h. differ (transcript-injective x y sx sy h), same)
+
+-- What rattle-sha3's `append` contracts give after the six calls in `combine`, from an empty
+-- state, is the transcript.
+pub streamed : (l a b c d e : List ℕ)
+    → ((((([] ++ l) ++ a) ++ b) ++ c) ++ d) ++ e ≡ l ++ (a ++ (b ++ (c ++ (d ++ e))))
+streamed l a b c d e =
+    append_assoc (((l ++ a) ++ b) ++ c) d e
+  ∙ append_assoc ((l ++ a) ++ b) c (d ++ e)
+  ∙ append_assoc (l ++ a) b (c ++ (d ++ e))
+  ∙ append_assoc l a (b ++ (c ++ (d ++ e)))

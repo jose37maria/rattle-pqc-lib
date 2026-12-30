@@ -1,0 +1,11 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# FrodoKEM-1344-SHAKE, written for this library. No Rattle compiler has built it yet.
+rattle_library(
+    name = "frodokem1344",
+    deps = [
+        "@rattle//library/std",
+        "@rattle_sha3//sha3",
+    ],
+    visibility = ["//visibility:public"],
+)

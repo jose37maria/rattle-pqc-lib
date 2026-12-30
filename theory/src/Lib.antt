@@ -1,0 +1,9 @@
+-- Copyright 2026 José Maria Antunes
+-- SPDX-License-Identifier: Apache-2.0
+--
+-- Theorems about this library's own two crates. AnTT checks them without Rattle's compiler:
+-- see docs/DUALKEM.md for how. They are about the mathematics that the code is written to
+-- follow, and not about the code.
+
+pub mod Combiner
+pub mod Frodo

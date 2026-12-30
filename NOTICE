@@ -1,9 +1,10 @@
 rattle-pqc-lib
 Copyright 2026 José Maria Antunes. Apache License 2.0: LICENSE
 
-This repository's own files are the selection, the lock, the Bazel module, the tools and the
-documentation. It contains no cryptographic code. The cryptographic code and its proofs are
-in git submodules, which point at their authors' repositories and stay under their authors'
+This repository's own files are crates/, theory/ and tests/, the lock, the Bazel module, the
+tools and the documentation, all under the Apache License 2.0, except gpl/diff-test, which
+links pqc-rattle and is under GPL-3.0. All other cryptographic code and proofs are in git
+submodules, which point at their authors' repositories and stay under their authors'
 licences. components.lock.json names each commit.
 
 Components under components/

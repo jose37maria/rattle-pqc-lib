@@ -1,0 +1,31 @@
+-- Copyright 2026 José Maria Antunes
+-- SPDX-License-Identifier: Apache-2.0
+--
+-- Facts of arithmetic modulo 2^16 that FrodoKEM-1344's decapsulation rests on. The
+-- right-hand sides are the expressions of crates/frodokem1344/src/lib.rs, with its wrapping
+-- operations written out.
+
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from std.Path use ◌≡◌
+
+-- Decoding removes an error of less than 2^11 above the encoded nibble n, or of at most
+-- 2^11 below it.
+pub decode-above : (n e : ℕ) → n < 16 → e < 2048 → ((n * 4096 + e) % 65536 + 2048) % 65536 / 4096 ≡ n
+decode-above n e hn he = omega
+
+pub decode-below : (n e : ℕ) → n < 16 → e ≤ 2048 → ((n * 4096 + (65536 - e)) % 65536 + 2048) % 65536 / 4096 ≡ n
+decode-below n e hn he = omega
+
+-- The mask that chooses between k' and s: all ones if no byte differed, and else zero.
+pub mask-equal : (0 + 65535) % 65536 / 256 ≡ 255
+mask-equal = omega
+
+pub mask-differs : (d : ℕ) → 0 < d → d < 256 → (d + 65535) % 65536 / 256 ≡ 0
+mask-differs d low high = omega
+
+-- The sampler's comparison: for values below 2^15 the borrow is 1 exactly when c < t.
+pub borrow-less : (c t : ℕ) → t < 32768 → c < t → (c + (65536 - t)) % 65536 / 32768 ≡ 1
+borrow-less c t ht h = omega
+
+pub borrow-not-less : (c t : ℕ) → c < 32768 → t ≤ c → (c + (65536 - t)) % 65536 / 32768 ≡ 0
+borrow-not-less c t hc h = omega

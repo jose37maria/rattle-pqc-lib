@@ -1,0 +1,142 @@
+// Copyright 2026 José Maria Antunes
+// SPDX-License-Identifier: Apache-2.0
+//! DualKEM-1344: ML-KEM-1024 and FrodoKEM-1344 behind one interface, so that the shared
+//! secret stays safe while either of the two does.
+//!
+//! - `generate(random, public_key, secret_key)`
+//! - `encapsulate(public_key, random, ciphertext, secret)`
+//! - `decapsulate(secret_key, ciphertext, secret)`
+//!
+//! Keys and ciphertexts are ML-KEM's followed by FrodoKEM's. The secret key ends with the
+//! SHA3-256 of the public key. The shared secret is
+//!
+//!     SHA3-256(LABEL ‖ K1 ‖ K2 ‖ c1 ‖ c2 ‖ SHA3-256(public key))
+//!
+//! Every part has a fixed length, so the hash input determines each of them:
+//! theory/src/Lib.antt proves it. The construction is a KEM combiner in the style of Giacon,
+//! Heuer and Poettering (PKC 2018). That it is secure when one part is, is their argument
+//! about such combiners and not something proved here: see docs/DUALKEM.md.
+//!
+//! The caller supplies the randomness, fresh for each call.
+
+#![targets("x86_64-linux")]
+
+use sha3::KeccakState;
+
+pub const PUBLIC_KEY_SIZE: usize = 23088;
+pub const SECRET_KEY_SIZE: usize = 46288;
+pub const CIPHERTEXT_SIZE: usize = 23264;
+pub const SHARED_SECRET_SIZE: usize = 32;
+/// ML-KEM's d ‖ z, then FrodoKEM's s ‖ seedSE ‖ z.
+pub const KEYGEN_RANDOM_SIZE: usize = 176;
+/// ML-KEM's m, then FrodoKEM's u ‖ salt.
+pub const ENCAPS_RANDOM_SIZE: usize = 128;
+
+/// Sets this construction apart from every other use of SHA3-256: "DualKEM-1344-v1".
+pub const LABEL: [u8; 15] = [68, 117, 97, 108, 75, 69, 77, 45, 49, 51, 52, 52, 45, 118, 49];
+
+/// The shared secret, from both schemes' secrets and ciphertexts and the public key's hash.
+#[total]
+pub fn combine(k1: &[u8; 32], k2: &[u8; 32], c1: &[u8; 1568], c2: &[u8; 21696], key_hash: &[u8; 32], secret: &mut [u8; 32])
+    ensures { secret.new ≡ specs.combine k1.now k2.now c1.now c2.now key_hash.now }
+{
+    let mut state = KeccakState::sha3_256();
+    state.append(&LABEL);
+    state.append(k1);
+    state.append(k2);
+    state.append(c1);
+    state.append(c2);
+    state.append(key_hash);
+    state.extract(secret, true);
+}
+
+/// Makes a key pair.
+pub fn generate(random: &[u8; 176], public_key: &mut [u8; 23088], secret_key: &mut [u8; 46288]) {
+    let (random1, random2) = random.split_at(64);
+    let mut seed1 = [0u8; 64];
+    seed1.copy_from_slice(random1);
+    let mut seed2 = [0u8; 112];
+    seed2.copy_from_slice(random2);
+
+    let mut ek1 = [0u8; 1568];
+    let mut dk1 = [0u8; 3168];
+    mlkem::generate_1024(&seed1, &mut ek1, &mut dk1);
+    let mut ek2 = [0u8; 21520];
+    let mut dk2 = [0u8; 43088];
+    frodokem1344::generate(&seed2, &mut ek2, &mut dk2);
+
+    let (front, back) = public_key.split_at_mut(1568);
+    front.copy_from_slice(&ek1);
+    back.copy_from_slice(&ek2);
+    let mut key_hash = [0u8; 32];
+    sha3::sha3_256(public_key, &mut key_hash);
+
+    let (front, rest) = secret_key.split_at_mut(3168);
+    front.copy_from_slice(&dk1);
+    let (middle, back) = rest.split_at_mut(43088);
+    middle.copy_from_slice(&dk2);
+    back.copy_from_slice(&key_hash);
+}
+
+/// Makes a shared secret and its ciphertext. Returns false, with both all zero, if the
+/// ML-KEM half of the public key fails FIPS 203's check (§7.2).
+pub fn encapsulate(public_key: &[u8; 23088], random: &[u8; 128], ciphertext: &mut [u8; 23264], secret: &mut [u8; 32]) -> bool {
+    let (front, back) = public_key.split_at(1568);
+    let mut ek1 = [0u8; 1568];
+    ek1.copy_from_slice(front);
+    let mut ek2 = [0u8; 21520];
+    ek2.copy_from_slice(back);
+    let (front, back) = random.split_at(32);
+    let mut m = [0u8; 32];
+    m.copy_from_slice(front);
+    let mut random2 = [0u8; 96];
+    random2.copy_from_slice(back);
+
+    let mut c1 = [0u8; 1568];
+    let mut k1 = [0u8; 32];
+    if !mlkem::encapsulate_1024(&ek1, &m, &mut c1, &mut k1) {
+        *ciphertext = [0u8; 23264];
+        *secret = [0u8; 32];
+        return false;
+    }
+    let mut c2 = [0u8; 21696];
+    let mut k2 = [0u8; 32];
+    frodokem1344::encapsulate(&ek2, &random2, &mut c2, &mut k2);
+
+    let mut key_hash = [0u8; 32];
+    sha3::sha3_256(public_key, &mut key_hash);
+    combine(&k1, &k2, &c1, &c2, &key_hash, secret);
+    let (front, back) = ciphertext.split_at_mut(1568);
+    front.copy_from_slice(&c1);
+    back.copy_from_slice(&c2);
+    true
+}
+
+/// Recovers the shared secret. Returns false, with `secret` all zero, if the ML-KEM half of
+/// the secret key is damaged. A ciphertext that `encapsulate` did not make gives an unrelated
+/// secret and returns true, since both schemes reject implicitly.
+pub fn decapsulate(secret_key: &[u8; 46288], ciphertext: &[u8; 23264], secret: &mut [u8; 32]) -> bool {
+    let (front, rest) = secret_key.split_at(3168);
+    let mut dk1 = [0u8; 3168];
+    dk1.copy_from_slice(front);
+    let (middle, back) = rest.split_at(43088);
+    let mut dk2 = [0u8; 43088];
+    dk2.copy_from_slice(middle);
+    let mut key_hash = [0u8; 32];
+    key_hash.copy_from_slice(back);
+    let (front, back) = ciphertext.split_at(1568);
+    let mut c1 = [0u8; 1568];
+    c1.copy_from_slice(front);
+    let mut c2 = [0u8; 21696];
+    c2.copy_from_slice(back);
+
+    let mut k1 = [0u8; 32];
+    if !mlkem::decapsulate_1024(&dk1, &c1, &mut k1) {
+        *secret = [0u8; 32];
+        return false;
+    }
+    let mut k2 = [0u8; 32];
+    frodokem1344::decapsulate(&dk2, &c2, &mut k2);
+    combine(&k1, &k2, &c1, &c2, &key_hash, secret);
+    true
+}

@@ -1,0 +1,19 @@
+# Compares this library's FrodoKEM-1344 with pqc-rattle's. It links pqc-rattle, so this
+# folder is under GPL-3.0. Nothing in the core uses it.
+[workspace]
+
+[package]
+name = "diff-test"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+publish = false
+
+[dependencies]
+ours = { package = "frodokem1344", path = "../../tests/host/frodokem1344" }
+sha3 = { package = "shim-sha3", path = "../../tests/host/shims/sha3" }
+theirs = { package = "frodo", path = "../pqc-rattle/crates/frodo" }
+
+[profile.test]
+opt-level = 2
+overflow-checks = true

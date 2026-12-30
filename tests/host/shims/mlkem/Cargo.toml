@@ -1,0 +1,13 @@
+[package]
+name = "shim-mlkem"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+name = "mlkem"
+
+[dependencies]
+ml-kem = { version = "=0.2.1", features = ["deterministic"] }
+sha3 = { package = "shim-sha3", path = "../sha3" }

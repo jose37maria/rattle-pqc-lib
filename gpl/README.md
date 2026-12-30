@@ -11,11 +11,15 @@ The core of this library is under MIT and Apache-2.0 licences. The GPL asks that
 which includes GPL code be distributed under the GPL as a whole. To let you choose:
 
 - Nothing in the core depends on this folder. `MODULE.bazel` and `BUILD.bazel` do not name it.
-- No file from pqc-rattle is copied into this repository. The submodule is a pointer to its
+- No file from pqc-rattle is copied into this repository, and our FrodoKEM was not derived from
+  its. The submodule is a pointer to its
   authors' repository.
 
 If you build a program with pqc-rattle's crates and distribute it, the GPL applies to that
 program. If you use only the core, it does not. This note is not legal advice.
+
+`diff-test/` is ours. It links pqc-rattle to compare the core's FrodoKEM with it, so it is under
+GPL-3.0 too.
 
 ## What it adds
 

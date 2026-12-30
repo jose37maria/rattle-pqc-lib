@@ -1,0 +1,25 @@
+# Tests of this library's own crates with stable Rust. See README.md.
+[workspace]
+members = [".", "shims/sha3", "shims/mlkem", "frodokem1344"]
+
+[package]
+name = "host-tests"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+sha3 = { package = "shim-sha3", path = "shims/sha3" }
+mlkem = { package = "shim-mlkem", path = "shims/mlkem" }
+frodokem1344 = { path = "frodokem1344" }
+
+[dev-dependencies]
+aes = "0.8"
+
+[profile.test]
+opt-level = 2
+overflow-checks = true

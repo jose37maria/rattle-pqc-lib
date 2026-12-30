@@ -14,6 +14,8 @@ the component's own claims, which are the authority.
   the standard. No machine proves that step.
 - **Tested**: compared with known answers or with another implementation.
 
+This library's own crates are not in these tables: see [DUALKEM.md](DUALKEM.md).
+
 ## Core
 
 | Component | Safe and total | Matches a specification | Tested against | Notable limits |

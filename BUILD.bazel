@@ -1,7 +1,8 @@
 # Copyright 2026 José Maria Antunes
 # SPDX-License-Identifier: Apache-2.0
 #
-# One name for each primitive of the permissive core. Every alias points at a library of a
+# One name for each primitive of the permissive core. Every alias but the two under "New in
+# this library" points at a library of a
 # pinned component, unchanged, so what is proved about a target is what its component proves:
 # see docs/CLAIMS.md. Nothing here points into gpl/.
 
@@ -39,7 +40,12 @@ alias(name = "hmac", actual = "@rattle_crypto//hmac:crypto_hmac")
 alias(name = "blake3", actual = "@rattle_crypto//blake3:crypto_blake3")
 alias(name = "ed25519", actual = "@rattle_crypto//ed25519:crypto_ed25519")
 
-# Everything above that a build should check.
+# --- New in this library: not yet built with Rattle, so not in :core (docs/DUALKEM.md) ---
+
+alias(name = "dualkem", actual = "//crates/dualkem")  # ML-KEM-1024 and FrodoKEM-1344 combined
+alias(name = "frodokem1344", actual = "//crates/frodokem1344")
+
+# The pinned components, which a build should check.
 filegroup(
     name = "core",
     srcs = [

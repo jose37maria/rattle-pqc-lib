@@ -1,0 +1,12 @@
+[package]
+name = "shim-sha3"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+name = "sha3"
+
+[dependencies]
+rustcrypto = { package = "sha3", version = "0.10" }
