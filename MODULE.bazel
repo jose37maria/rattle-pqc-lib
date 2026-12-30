@@ -1,0 +1,115 @@
+"""rattle-pqc-lib: post-quantum cryptography for Rattle, as one pinned set of community libraries.
+
+Rattle has no package manager, so this module finds everything by path: the Rattle compiler in
+a clone of https://github.com/anthropics/rattle next to this repository, and each component in
+its submodule under components/. tools/check_pins.py checks that these paths and commits agree
+with components.lock.json.
+
+Bazel ignores the overrides of a module that is not the root. A project that depends on this
+library copies the overrides below into its own MODULE.bazel (see docs/BUILDING.md).
+"""
+
+module(
+    name = "rattle_pqc_lib",
+    version = "0.1.0",
+)
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "../rattle/rattle",
+)
+
+# SHA-3, SHAKE, Keccak-f[1600] (FIPS 202). MIT.
+bazel_dep(name = "rattle_sha3")
+local_path_override(
+    module_name = "rattle_sha3",
+    path = "components/rattle-sha3",
+)
+
+# ML-KEM-768, ML-KEM-1024 (FIPS 203). MIT.
+bazel_dep(name = "rattle_mlkem")
+local_path_override(
+    module_name = "rattle_mlkem",
+    path = "components/rattle-mlkem",
+)
+
+# ML-DSA-65, ML-DSA-87 (FIPS 204). MIT.
+bazel_dep(name = "rattle_mldsa")
+local_path_override(
+    module_name = "rattle_mldsa",
+    path = "components/rattle-mldsa",
+)
+
+# X25519 (RFC 7748), classical half of the hybrid. MIT.
+bazel_dep(name = "rattle_x25519")
+local_path_override(
+    module_name = "rattle_x25519",
+    path = "components/rattle-x25519",
+)
+
+# SHA-256/384/512, HMAC-SHA-384/512 (FIPS 180-4). MIT.
+bazel_dep(name = "rattle_sha2")
+local_path_override(
+    module_name = "rattle_sha2",
+    path = "components/rattle-sha2",
+)
+
+# P-384 ECDH and ECDSA, classical half of the hybrid. MIT.
+bazel_dep(name = "rattle_p384")
+local_path_override(
+    module_name = "rattle_p384",
+    path = "components/rattle-p384",
+)
+
+# X25519MLKEM768 hybrid key exchange. MIT.
+bazel_dep(name = "rattle_x25519mlkem768")
+local_path_override(
+    module_name = "rattle_x25519mlkem768",
+    path = "components/rattle-x25519mlkem768",
+)
+
+# SecP384r1MLKEM1024 hybrid key exchange. MIT.
+bazel_dep(name = "rattle_secp384r1mlkem1024")
+local_path_override(
+    module_name = "rattle_secp384r1mlkem1024",
+    path = "components/rattle-secp384r1mlkem1024",
+)
+
+# Constant-time helpers, ChaCha20-Poly1305, HKDF, HMAC, BLAKE3, Ed25519, a second ML-KEM-768. Apache-2.0.
+bazel_dep(name = "rattle_crypto")
+local_path_override(
+    module_name = "rattle_crypto",
+    path = "components/rattle-crypto",
+)
+
+# The Rust toolchain settings of rattle/MODULE.bazel, repeated because rules_rust reads only the
+# root module's settings (see NOTICE).
+bazel_dep(name = "rules_rust", version = "0.74.0")
+
+# rules_rust reads only the root module's toolchain settings, so this repeats Rattle's
+# (rattle/MODULE.bazel): the nightly that antt's rust-toolchain.toml names.
+rust = use_extension("@rules_rust//rust:extensions.bzl", "rust")
+rust.toolchain(
+    edition = "2024",
+    extra_exec_rustc_flags = ["-Clink-arg=-fuse-ld=bfd"],
+    extra_rustc_flags = [
+        "-Copt-level=3",
+        "-Clink-arg=-fuse-ld=bfd",
+        "-Clink-arg=-Wl,--build-id=sha1",
+    ],
+    rustfmt_version = "nightly/2026-08-15",
+    sha256s = {
+        "2026-08-15/cargo-nightly-x86_64-unknown-linux-gnu.tar.gz": "a00f701da31271c4fd1e1f1beb4a5b1fce24d734a7533cefacb347772ccfcf40",
+        "2026-08-15/clippy-nightly-x86_64-unknown-linux-gnu.tar.gz": "6030fa0c01ab0f6eb45d3be500f1568cb7a59e22b4224421200a5768e2a9220d",
+        "2026-08-15/llvm-tools-nightly-x86_64-unknown-linux-gnu.tar.gz": "de1ee71ba3231e13685acab396cc74dfed4b7c56f57fc2181b2b072db8e5b66c",
+        "2026-08-15/rust-std-nightly-x86_64-unknown-linux-gnu.tar.gz": "a35feec0624e680018e80408fd5dede4d434ba871b436cfe7a23dd6c7e36fbd0",
+        "2026-08-15/rustc-nightly-x86_64-unknown-linux-gnu.tar.gz": "c55dd47911d44fb0f14f4aafcbfed83489e6bb5ca3849adc9a1a8d6cadb2dca0",
+        "2026-08-15/rustfmt-nightly-x86_64-unknown-linux-gnu.tar.gz": "1a8b006754f0966fe3c7a7173f5a2ba599bf2886f3cf9110a4faf2c74302aa9f",
+    },
+    urls = ["https://static.rust-lang.org/dist/{}.tar.gz"],
+    versions = ["nightly/2026-08-15"],
+)
+use_repo(rust, "rust_toolchains")
+
+register_toolchains("@rust_toolchains//:all")

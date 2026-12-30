@@ -1,0 +1,67 @@
+# Copyright 2026 José Maria Antunes
+# SPDX-License-Identifier: Apache-2.0
+#
+# One name for each primitive of the permissive core. Every alias points at a library of a
+# pinned component, unchanged, so what is proved about a target is what its component proves:
+# see docs/CLAIMS.md. Nothing here points into gpl/.
+
+package(default_visibility = ["//visibility:public"])
+
+# --- Post-quantum, with functional proofs against a specification of the standard ---
+
+alias(name = "mlkem", actual = "@rattle_mlkem//mlkem")  # ML-KEM-768 and ML-KEM-1024
+alias(name = "fips203", actual = "@rattle_mlkem//fips203")  # the specification the proofs cite
+alias(name = "mldsa", actual = "@rattle_mldsa//mldsa")  # ML-DSA-65 and ML-DSA-87
+alias(name = "fips204", actual = "@rattle_mldsa//fips204")
+
+# --- Hybrid key exchange ---
+
+alias(name = "x25519mlkem768", actual = "@rattle_x25519mlkem768//x25519mlkem768")
+alias(name = "secp384r1mlkem1024", actual = "@rattle_secp384r1mlkem1024//secp384r1mlkem1024")
+
+# --- Hashes and the classical halves of the hybrids ---
+
+alias(name = "sha3", actual = "@rattle_sha3//sha3")  # SHA-3 and SHAKE
+alias(name = "keccak", actual = "@rattle_sha3//keccak")
+alias(name = "fips202", actual = "@rattle_sha3//fips202")
+alias(name = "sha2", actual = "@rattle_sha2//sha2")
+alias(name = "x25519", actual = "@rattle_x25519//x25519")
+alias(name = "p384", actual = "@rattle_p384//p384")
+
+# --- Symmetric building blocks, from rattle-crypto ---
+
+alias(name = "ct", actual = "@rattle_crypto//ct:crypto_ct")  # branch-free select, compare, wipe
+alias(name = "aead", actual = "@rattle_crypto//aead:crypto_aead")  # ChaCha20-Poly1305
+alias(name = "chacha20", actual = "@rattle_crypto//chacha20:crypto_chacha20")
+alias(name = "poly1305", actual = "@rattle_crypto//poly1305:crypto_poly1305")
+alias(name = "hkdf", actual = "@rattle_crypto//hkdf:crypto_hkdf")
+alias(name = "hmac", actual = "@rattle_crypto//hmac:crypto_hmac")
+alias(name = "blake3", actual = "@rattle_crypto//blake3:crypto_blake3")
+alias(name = "ed25519", actual = "@rattle_crypto//ed25519:crypto_ed25519")
+
+# Everything above that a build should check.
+filegroup(
+    name = "core",
+    srcs = [
+        ":aead",
+        ":blake3",
+        ":chacha20",
+        ":ct",
+        ":ed25519",
+        ":fips202",
+        ":fips203",
+        ":fips204",
+        ":hkdf",
+        ":hmac",
+        ":keccak",
+        ":mldsa",
+        ":mlkem",
+        ":p384",
+        ":poly1305",
+        ":secp384r1mlkem1024",
+        ":sha2",
+        ":sha3",
+        ":x25519",
+        ":x25519mlkem768",
+    ],
+)

@@ -1,0 +1,72 @@
+{
+  "rattle-sha3": {
+    "axiom": 0,
+    "unsafe": 0,
+    "extern": 0,
+    "unproved": 0,
+    "modules": 0
+  },
+  "rattle-mlkem": {
+    "axiom": 0,
+    "unsafe": 0,
+    "extern": 0,
+    "unproved": 0,
+    "modules": 0
+  },
+  "rattle-mldsa": {
+    "axiom": 0,
+    "unsafe": 0,
+    "extern": 0,
+    "unproved": 0,
+    "modules": 0
+  },
+  "rattle-x25519": {
+    "axiom": 0,
+    "unsafe": 0,
+    "extern": 0,
+    "unproved": 0,
+    "modules": 0
+  },
+  "rattle-sha2": {
+    "axiom": 0,
+    "unsafe": 0,
+    "extern": 0,
+    "unproved": 0,
+    "modules": 0
+  },
+  "rattle-p384": {
+    "axiom": 0,
+    "unsafe": 0,
+    "extern": 0,
+    "unproved": 0,
+    "modules": 0
+  },
+  "rattle-x25519mlkem768": {
+    "axiom": 0,
+    "unsafe": 0,
+    "extern": 0,
+    "unproved": 0,
+    "modules": 0
+  },
+  "rattle-secp384r1mlkem1024": {
+    "axiom": 0,
+    "unsafe": 0,
+    "extern": 0,
+    "unproved": 0,
+    "modules": 0
+  },
+  "rattle-crypto": {
+    "axiom": 0,
+    "unsafe": 0,
+    "extern": 0,
+    "unproved": 0,
+    "modules": 0
+  },
+  "pqc-rattle": {
+    "axiom": 0,
+    "unsafe": 0,
+    "extern": 0,
+    "unproved": 0,
+    "modules": 0
+  }
+}

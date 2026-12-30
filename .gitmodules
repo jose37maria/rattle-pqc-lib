@@ -1,0 +1,30 @@
+[submodule "components/rattle-sha3"]
+	path = components/rattle-sha3
+	url = https://github.com/mikekelly/rattle-sha3.git
+[submodule "components/rattle-mlkem"]
+	path = components/rattle-mlkem
+	url = https://github.com/mikekelly/rattle-mlkem.git
+[submodule "components/rattle-mldsa"]
+	path = components/rattle-mldsa
+	url = https://github.com/mikekelly/rattle-mldsa.git
+[submodule "components/rattle-x25519"]
+	path = components/rattle-x25519
+	url = https://github.com/mikekelly/rattle-x25519.git
+[submodule "components/rattle-sha2"]
+	path = components/rattle-sha2
+	url = https://github.com/mikekelly/rattle-sha2.git
+[submodule "components/rattle-p384"]
+	path = components/rattle-p384
+	url = https://github.com/mikekelly/rattle-p384.git
+[submodule "components/rattle-x25519mlkem768"]
+	path = components/rattle-x25519mlkem768
+	url = https://github.com/mikekelly/rattle-x25519mlkem768.git
+[submodule "components/rattle-secp384r1mlkem1024"]
+	path = components/rattle-secp384r1mlkem1024
+	url = https://github.com/mikekelly/rattle-secp384r1mlkem1024.git
+[submodule "components/rattle-crypto"]
+	path = components/rattle-crypto
+	url = https://github.com/safdafang/rattle-crypto.git
+[submodule "gpl/pqc-rattle"]
+	path = gpl/pqc-rattle
+	url = https://github.com/jiayaoqijia/pqc-rattle.git

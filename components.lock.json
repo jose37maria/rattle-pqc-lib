@@ -1,0 +1,100 @@
+{
+  "rattle": {
+    "url": "https://github.com/anthropics/rattle",
+    "commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "license": "Apache-2.0",
+    "note": "Not a submodule. Clone it next to this repository as ../rattle and build the compiler there."
+  },
+  "components": [
+    {
+      "name": "rattle-sha3",
+      "path": "components/rattle-sha3",
+      "url": "https://github.com/mikekelly/rattle-sha3.git",
+      "commit": "74185faa48d67e42f3b32d1404e2fdb7fa183626",
+      "license": "MIT",
+      "bazel_module": "rattle_sha3",
+      "provides": "SHA-3, SHAKE, Keccak-f[1600] (FIPS 202)"
+    },
+    {
+      "name": "rattle-mlkem",
+      "path": "components/rattle-mlkem",
+      "url": "https://github.com/mikekelly/rattle-mlkem.git",
+      "commit": "fbf0383b2637807169bbbc6c19354f45c2ae088e",
+      "license": "MIT",
+      "bazel_module": "rattle_mlkem",
+      "provides": "ML-KEM-768, ML-KEM-1024 (FIPS 203)"
+    },
+    {
+      "name": "rattle-mldsa",
+      "path": "components/rattle-mldsa",
+      "url": "https://github.com/mikekelly/rattle-mldsa.git",
+      "commit": "5e0d88b5c39bbae434aeb791908c11a0920e0ad0",
+      "license": "MIT",
+      "bazel_module": "rattle_mldsa",
+      "provides": "ML-DSA-65, ML-DSA-87 (FIPS 204)"
+    },
+    {
+      "name": "rattle-x25519",
+      "path": "components/rattle-x25519",
+      "url": "https://github.com/mikekelly/rattle-x25519.git",
+      "commit": "49998022bca3ce25831544485374f5f0ecf722de",
+      "license": "MIT",
+      "bazel_module": "rattle_x25519",
+      "provides": "X25519 (RFC 7748), classical half of the hybrid"
+    },
+    {
+      "name": "rattle-sha2",
+      "path": "components/rattle-sha2",
+      "url": "https://github.com/mikekelly/rattle-sha2.git",
+      "commit": "917a2f28aa20026a19ffb1c5fb2e102ed3e6b0c3",
+      "license": "MIT",
+      "bazel_module": "rattle_sha2",
+      "provides": "SHA-256/384/512, HMAC-SHA-384/512 (FIPS 180-4)"
+    },
+    {
+      "name": "rattle-p384",
+      "path": "components/rattle-p384",
+      "url": "https://github.com/mikekelly/rattle-p384.git",
+      "commit": "32cf15836bdecb335224cd28ae69063468d3188a",
+      "license": "MIT",
+      "bazel_module": "rattle_p384",
+      "provides": "P-384 ECDH and ECDSA, classical half of the hybrid"
+    },
+    {
+      "name": "rattle-x25519mlkem768",
+      "path": "components/rattle-x25519mlkem768",
+      "url": "https://github.com/mikekelly/rattle-x25519mlkem768.git",
+      "commit": "c8c8d2d246a15495bbecc78ee3558d9aa4800c10",
+      "license": "MIT",
+      "bazel_module": "rattle_x25519mlkem768",
+      "provides": "X25519MLKEM768 hybrid key exchange"
+    },
+    {
+      "name": "rattle-secp384r1mlkem1024",
+      "path": "components/rattle-secp384r1mlkem1024",
+      "url": "https://github.com/mikekelly/rattle-secp384r1mlkem1024.git",
+      "commit": "1fc2ead683eeee1d92b0c7f8ac7adf8d1e97f6e3",
+      "license": "MIT",
+      "bazel_module": "rattle_secp384r1mlkem1024",
+      "provides": "SecP384r1MLKEM1024 hybrid key exchange"
+    },
+    {
+      "name": "rattle-crypto",
+      "path": "components/rattle-crypto",
+      "url": "https://github.com/safdafang/rattle-crypto.git",
+      "commit": "c3fed3c169c9b2f185ebbb58f5051003135e67b4",
+      "license": "Apache-2.0",
+      "bazel_module": "rattle_crypto",
+      "provides": "Constant-time helpers, ChaCha20-Poly1305, HKDF, HMAC, BLAKE3, Ed25519, a second ML-KEM-768"
+    },
+    {
+      "name": "pqc-rattle",
+      "path": "gpl/pqc-rattle",
+      "url": "https://github.com/jiayaoqijia/pqc-rattle.git",
+      "commit": "24c18ea47060706c14713d33b88cae89700004ec",
+      "license": "GPL-3.0",
+      "bazel_module": null,
+      "provides": "ML-KEM-512, SLH-DSA, Falcon, HQC, FrodoKEM, NTRU, LMS, XMSS and more"
+    }
+  ]
+}

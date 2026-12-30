@@ -1,0 +1,39 @@
+rattle-pqc-lib
+Copyright 2026 José Maria Antunes. Apache License 2.0: LICENSE
+
+This repository's own files are the selection, the lock, the Bazel module, the tools and the
+documentation. It contains no cryptographic code. The cryptographic code and its proofs are
+in git submodules, which point at their authors' repositories and stay under their authors'
+licences. components.lock.json names each commit.
+
+Components under components/
+
+  rattle-sha3, rattle-mlkem, rattle-mldsa, rattle-x25519, rattle-sha2, rattle-p384,
+  rattle-x25519mlkem768, rattle-secp384r1mlkem1024
+    https://github.com/mikekelly
+    Copyright (c) 2026 Mike Kelly. MIT License: the LICENSE of each.
+    Each includes material from other projects (among them Microsoft SymCrypt, Cryspen's
+    libcrux and HACL*), under their own licences: see the NOTICE and third_party/ of each.
+
+  rattle-crypto
+    https://github.com/safdafang/rattle-crypto
+    Apache License 2.0: its LICENSE.
+
+Component under gpl/
+
+  pqc-rattle
+    https://github.com/jiayaoqijia/pqc-rattle
+    GNU General Public License, version 3: its LICENSE. Its THIRD_PARTY.md names the sources
+    it derives from. Nothing in the rest of this repository depends on it. See gpl/README.md.
+
+Rattle
+  https://github.com/anthropics/rattle, commit 3237c1496bb7566637d2bacf51c67d8c984d4e56
+  Copyright 2026 Anthropic PBC. Apache License 2.0.
+  - MODULE.bazel repeats the Rust toolchain settings of rattle/MODULE.bazel, as
+    rattle-x25519mlkem768's MODULE.bazel carries them.
+  - .bazelrc repeats some settings of rattle/.bazelrc.
+  - LICENSE is the text of the Apache License 2.0.
+
+Projects that this library cites and takes no code from
+  https://github.com/kriskwiatkowski/mlkem-rattle
+  https://github.com/PraxisGrove/rattle-mlkem

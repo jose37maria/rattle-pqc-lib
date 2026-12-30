@@ -1,0 +1,5 @@
+bazel-*
+user.bazelrc
+__pycache__/
+/components/rattle
+/gpl/rattle
